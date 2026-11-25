@@ -1,0 +1,37 @@
+{
+  "name": "vtuber-lithing-sdk",
+  "version": "1.0.0",
+  "description": "TypeScript SDK for building Vtuber-Lithing extensions.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "docs", "README.md", "LICENSE"],
+  "packageManager": "pnpm@11.23.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Happyuky7/Vtuber-Lithing.git"
+  },
+  "homepage": "https://vtuber-lithing.happyuky7.com/docs/sdk/getting-started",
+  "bugs": {
+    "url": "https://github.com/Happyuky7/Vtuber-Lithing/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["vtuber", "vrm", "vtuber-lithing", "plugin", "sdk"],
+  "license": "MIT",
+  "author": "Happyuky7"
+}

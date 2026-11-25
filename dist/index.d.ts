@@ -1,0 +1,4 @@
+export { VtuberTrackingExtension } from './VtuberTrackingExtension.js';
+export { SDK_VERSION, isNetworkError, parseSdkVersion, sdkSatisfies } from './version.js';
+export type { AppPlatform, AppState, AvatarExpressionInfo, AvatarLoadEvent, AvatarSnapshot, CollisionSpawnOptions, ConsentRecord, ExtensionCapability, ExtensionCleanup, ExtensionHandle, ExtensionMetadata, HostEventMap, HostEventName, HotkeyFailureReason, HotkeyOptions, HotkeyRegistration, ModalAction, ModalHandle, ModalOptions, ModalResult, ModeEvent, ModelOptions, NetworkError, NetworkErrorCode, NetworkMethod, NetworkRequest, NetworkResponse, OverlayHandle, OverlayOptions, OverlayPosition, PrimitiveKind, PrimitiveOptions, StreamEvent, StreamEventType, StreamPlatform, Transform3D, VtuberTrackingExtensionApi, VtuberTrackingExtensionModule } from './types.js';
+//# sourceMappingURL=index.d.ts.map

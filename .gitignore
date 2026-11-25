@@ -1,0 +1,11 @@
+# dist/ is committed on purpose: extensions install this branch straight from
+# git, and the compiled output must be there without a build step.
+node_modules/
+*.tgz
+*.log
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
