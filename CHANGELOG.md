@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0
+
+For Vtuber-Lithing 1.1.0 (runtime contract `1.1.0`). Extensions built for `1.0.0` keep working.
+
+### New in the `expressions` capability
+
+- `api.avatar.animations()`: the names of the VRM animations (`.vrma`) the user imported for the current avatar.
+- `api.avatar.playAnimation(name, { loop })`: plays one of them over tracking (face, eyes and mouth keep tracking; the body follows the clip and blends back when it ends). Matching is case-insensitive; `loop` defaults to the user's own setting for that animation. Returns `false` when there is no such animation or no VRM avatar on the stage.
+- `api.avatar.stopAnimation()`: fades the playing animation out.
+
+Feature-check before using them: `sdkSatisfies(api.sdkVersion, '1.1.0')`, and set `"sdkVersion": "1.1.0"` in the manifest if your extension needs them.
+
 ## 1.0.0
 
 First public release, for Vtuber-Lithing 1.0.0 (runtime contract `1.0.0`).

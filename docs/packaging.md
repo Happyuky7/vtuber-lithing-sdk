@@ -19,7 +19,7 @@ my-extension.zip
 
 `manifest.json` must be at the root of the archive, not inside a folder. Leave out `node_modules`, caches, logs and source maps you do not want to publish. Including `src/` is fine for open-source extensions.
 
-On the examples branch, `pnpm package` builds every example and writes these ZIPs to `artifacts/`.
+In the examples repository, `pnpm package` builds every example and writes these ZIPs to `artifacts/`.
 
 ## Install and test
 

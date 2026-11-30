@@ -159,7 +159,7 @@ pnpm vite build
 
 Zip `manifest.json`, `dist/`, `locales/`, `assets/`, `README.md` and `LICENSE` so that `manifest.json` sits at the root of the archive. In Vtuber-Lithing open **Settings**, turn on **Enable extension system**, choose **Install .zip extension** under **Plugins** and enable the installed plugin. Your panel appears in the editor under the **Plugins** tab.
 
-The examples branch includes `pnpm package`, which builds and zips every example the same way. See [Packaging and publishing](packaging.md).
+The examples repository includes `pnpm package`, which builds and zips every example the same way. See [Packaging and publishing](packaging.md).
 
 ## Next steps
 

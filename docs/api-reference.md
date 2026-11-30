@@ -2,14 +2,14 @@
 
 Every extension receives one `api` object (`VtuberTrackingExtensionApi`). With the base class it is available as `this.api` from `onActivate()` onwards.
 
-Calls into a protected area throw `Capability '<name>' is required.` when the manifest did not request that capability. Calls that create something (panels, overlays, modals, scene objects, hotkeys, expressions) throw `The extension is no longer active.` once deactivation has started, for example from a timer you forgot to clear. Two things keep working inside `onDeactivate()` and your cleanups: `network.request()`, so you can tell a device to stop, and `avatar.setExpression(name, 0)` / `clearExpression()`, which release.
+Calls into a protected area throw `Capability '<name>' is required.` when the manifest did not request that capability. Calls that create something (panels, overlays, modals, scene objects, hotkeys, expressions, animations) throw `The extension is no longer active.` once deactivation has started, for example from a timer you forgot to clear. Some things keep working inside `onDeactivate()` and your cleanups: `network.request()`, so you can tell a device to stop, and `avatar.setExpression(name, 0)` / `clearExpression()` / `stopAnimation()`, which release.
 
 | Capability | Grants |
 | --- | --- |
 | `tracking` | `avatar.snapshot()`, `avatar.expressions()` |
 | `controls` | `ui.createPanel()` |
 | `integration` | `events`, `assets`, `scene`, `collisions` |
-| `expressions` | `avatar.setExpression()`, `avatar.clearExpression()`, `avatar.expressions()` |
+| `expressions` | `avatar.setExpression()`, `avatar.clearExpression()`, `avatar.expressions()`; since SDK 1.1.0 also `avatar.animations()`, `avatar.playAnimation()`, `avatar.stopAnimation()` |
 | `network` | `network.request()`, `network.isAllowed()` |
 | `hotkeys` | `hotkeys.register()`, `hotkeys.unregisterAll()` |
 | `overlay` | `ui.overlay()`, `ui.modal()` |
@@ -57,7 +57,7 @@ The entry module may export `extension`, a default export, or the module itself;
 ## `sdkVersion`
 
 ```ts
-readonly sdkVersion: string; // '1.0.0'
+readonly sdkVersion: string; // '1.1.0' in Vtuber-Lithing 1.1.0
 ```
 
 Semver version of the runtime contract the application implements. The package exports helpers:
@@ -65,12 +65,19 @@ Semver version of the runtime contract the application implements. The package e
 ```ts
 import { SDK_VERSION, isNetworkError, parseSdkVersion, sdkSatisfies } from 'vtuber-lithing-sdk';
 
-SDK_VERSION;                         // '1.0.0': the contract this package describes
+SDK_VERSION;                         // '1.1.0': the contract this package describes
 parseSdkVersion('1.2');              // [1, 2, 0]; undefined for anything that is not a version
 sdkSatisfies(api.sdkVersion, '1.1.0'); // same major and not older
 ```
 
 Put `SDK_VERSION` in your manifest as `"sdkVersion"`; the application refuses extensions it cannot run (see [Manifest](manifest.md#sdkversion)). Use `sdkSatisfies()` at runtime only for optional features added in a later minor version.
+
+| SDK | Application | Added |
+| --- | --- | --- |
+| `1.0.0` | Vtuber-Lithing 1.0.0 | The contract described on these pages |
+| `1.1.0` | Vtuber-Lithing 1.1.0 | `avatar.animations()`, `avatar.playAnimation()`, `avatar.stopAnimation()` |
+
+To use a 1.1.0 feature in an extension that also runs on 1.0.0, keep `"sdkVersion": "1.0.0"` and check first: `if (sdkSatisfies(this.api.sdkVersion, '1.1.0')) { … }`. See [Checking for SDK 1.1.0](expressions.md#checking-for-sdk-110).
 
 ## `extension`
 
@@ -164,11 +171,16 @@ snapshot(): AvatarSnapshot;                        // tracking
 expressions(): AvatarExpressionInfo[];             // tracking or expressions
 setExpression(name: string, weight?: number): boolean; // expressions
 clearExpression(name?: string): void;              // expressions
+animations(): string[];                            // expressions, SDK 1.1.0
+playAnimation(name: string, options?: { loop?: boolean }): boolean; // expressions, SDK 1.1.0
+stopAnimation(): void;                             // expressions, SDK 1.1.0
 ```
 
 `snapshot()` is a read-only copy of the current avatar state: whether a VRM is loaded, its metadata name and the names of its expressions. Take a fresh snapshot after the `avatar-loaded` event instead of caching it.
 
 `expressions()` lists the loaded VRM's expressions as `{ name, kind: 'preset' | 'custom' }`. `setExpression()` holds an expression at `weight` (0–1, default 1) on top of tracking and the user's own expressions; `clearExpression()` releases one or all of yours. Everything you set is released when the extension stops. See [Expressions](expressions.md).
+
+`animations()` lists the names of the VRM animations (`.vrma`) the user imported for the open avatar. `playAnimation()` plays one by name (case-insensitive) over tracking, once unless `loop` is `true` (default: the user's own choice for that clip), and returns `false` when there is no such animation or no VRM avatar on the stage. `stopAnimation()` fades out the playing animation, whoever started it. See [Animations](expressions.md#animations).
 
 ## `scene` · `integration`
 

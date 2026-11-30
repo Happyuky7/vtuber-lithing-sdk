@@ -1,6 +1,6 @@
 # Expressions
 
-Extensions with the `expressions` capability can drive the expressions of the loaded VRM avatar: a smile when a donation arrives, a blush while something runs, a surprised face on a raid.
+Extensions with the `expressions` capability can drive the expressions of the loaded VRM avatar: a smile when a donation arrives, a blush while something runs, a surprised face on a raid. Since SDK 1.1.0 they can also play the user's [VRM animations](#animations).
 
 ```json
 "capabilities": ["expressions", "integration"]
@@ -71,8 +71,66 @@ select.addEventListener('change', () => {
 });
 ```
 
+## Animations
+
+Users import VRM Animation (`.vrma`) clips into each avatar's profile (the **Animations** section of the Expressions tab; see the [user guide](../guide/expressions.md#animations-vrma)). With the `expressions` capability your extension can list and play them, for example a wave on a raid or a dance on a big donation. It cannot import clips of its own.
+
+```ts
+api.avatar.animations(): string[];                                       // expressions, SDK 1.1.0
+api.avatar.playAnimation(name: string, options?: { loop?: boolean }): boolean; // expressions, SDK 1.1.0
+api.avatar.stopAnimation(): void;                                        // expressions, SDK 1.1.0
+```
+
+- `animations()` returns the names of the open avatar's animations, as the user named them. Ask again after `avatar-loaded`: another avatar has another list.
+- `playAnimation(name, options)` plays the animation called `name` (case-insensitive) over tracking. It moves the body and arms; face tracking, the eyes and the mouth keep working and the head still follows the user. It plays once, or until stopped when `loop` is `true`; without `loop` it uses the user's own **Loop** choice for that clip. A clip already playing hands over with a short cross-fade. It returns `false` when there is no animation with that name or no VRM avatar on the stage (a PNGTuber, the VTube Studio screen, the home screen).
+- `stopAnimation()` fades out whatever animation is playing, including one the user started.
+
+`playAnimation()` throws `The extension is no longer active.` once deactivation has started; `stopAnimation()` keeps working in `onDeactivate()` and your cleanups. A looping animation you started does not stop by itself when your extension stops, so stop it in a cleanup.
+
+### Checking for SDK 1.1.0
+
+The animation methods do not exist in a host older than SDK 1.1.0 (Vtuber-Lithing 1.1.0). If your extension must run there too, keep `"sdkVersion": "1.0.0"` in the manifest and check before calling them:
+
+```ts
+import { sdkSatisfies } from 'vtuber-lithing-sdk';
+
+const canAnimate = sdkSatisfies(this.api.sdkVersion, '1.1.0');
+if (canAnimate && this.api.avatar.animations().length) {
+  // offer the animation features
+}
+```
+
+If animations are essential to your extension, put `"sdkVersion": "1.1.0"` in the manifest instead: older apps then refuse it and tell the user to update (see [Manifest](manifest.md#sdkversion)).
+
+### Example: wave on a raid
+
+```ts
+import { VtuberTrackingExtension, sdkSatisfies } from 'vtuber-lithing-sdk';
+
+export class RaidWave extends VtuberTrackingExtension {
+  protected override onActivate(): void {
+    this.api.capabilities.require('expressions');
+    if (!sdkSatisfies(this.api.sdkVersion, '1.1.0')) {
+      this.api.log('Animations need Vtuber-Lithing 1.1.0 or newer');
+      return;
+    }
+    this.listen('stream-event', (event) => {
+      if (event.type !== 'raid') return;
+      // The user names the clip; "wave" is only this example's convention.
+      if (!this.api.avatar.playAnimation('wave', { loop: false })) {
+        this.api.log('No animation called "wave" on this avatar');
+      }
+    });
+  }
+}
+
+export const extension = new RaidWave();
+```
+
+The manifest needs `"capabilities": ["expressions", "integration"]`. Let the user pick the clip from `animations()` in your panel rather than relying on a fixed name.
+
 ## Tips
 
 - Partial weights (0.3–0.6) blend better with tracking than a hard 1.
 - Release what you set when the reason ends; do not rely on deactivation only.
-- PNGTuber avatars have no VRM expressions: `expressions()` is empty and `setExpression()` returns `false`.
+- PNGTuber avatars have no VRM expressions or animations: `expressions()` is empty, `setExpression()` returns `false` and `playAnimation()` returns `false`.

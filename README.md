@@ -6,7 +6,7 @@
 
 **Build extensions (plugins / addons) for Vtuber-Lithing in TypeScript.**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-06b6d4.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-1.1.0-06b6d4.svg)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-06b6d4.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Android-22d3ee.svg)](#compatibility)
@@ -90,6 +90,7 @@ Upgrading from the 0.0.1 preview? See the [changelog](CHANGELOG.md#migrating-fro
 
 | SDK package | `api.sdkVersion` / `SDK_VERSION` | Vtuber-Lithing |
 | --- | --- | --- |
+| 1.1.0 | 1.1.0 | 1.1.0 or newer (adds the animation calls) |
 | 1.0.0 | 1.0.0 | 1.0.0 or newer |
 
 `api.sdkVersion` is the semver version of the runtime contract. The package version equals the contract version it describes. Put `SDK_VERSION` in your manifest as `sdkVersion`: the application runs extensions that need the same major version and no newer contract than its own, and refuses the others with a clear message.

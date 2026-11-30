@@ -39,7 +39,7 @@ Every extension ZIP has `manifest.json` at its root.
 | `tracking` | Read the avatar: `avatar.snapshot()`, `avatar.expressions()` |
 | `controls` | A sidebar panel: `ui.createPanel()` |
 | `integration` | Event bus, assets, scene objects, collisions |
-| `expressions` | Drive avatar expressions: `avatar.setExpression()` |
+| `expressions` | Drive avatar expressions: `avatar.setExpression()`; since SDK 1.1.0 also play the user's animations: `avatar.playAnimation()` |
 | `network` | Native HTTP: `network.request()` |
 | `hotkeys` | Global keyboard shortcuts (desktop): `hotkeys.register()` |
 | `overlay` | Floating elements and modals over the stage: `ui.overlay()`, `ui.modal()` |
@@ -49,7 +49,7 @@ Request only what you use. The consent dialog lists the capabilities to the user
 
 ## `sdkVersion`
 
-The minimum runtime contract your extension needs. The application (contract `1.0.0` for Vtuber-Lithing 1.0.0) runs an extension when both:
+The minimum runtime contract your extension needs. The application (contract `1.0.0` for Vtuber-Lithing 1.0.0, `1.1.0` for Vtuber-Lithing 1.1.0) runs an extension when both:
 
 - the major versions are equal, and
 - the application's contract is the same or newer than `sdkVersion`.
