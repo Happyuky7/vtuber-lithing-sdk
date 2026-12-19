@@ -6,10 +6,10 @@ Calls into a protected area throw `Capability '<name>' is required.` when the ma
 
 | Capability | Grants |
 | --- | --- |
-| `tracking` | `avatar.snapshot()`, `avatar.expressions()` |
+| `tracking` | `avatar.snapshot()`, `avatar.expressions()`; since SDK 1.2.0 also `avatar.outfits()`, `avatar.outfit()` |
 | `controls` | `ui.createPanel()` |
 | `integration` | `events`, `assets`, `scene`, `collisions` |
-| `expressions` | `avatar.setExpression()`, `avatar.clearExpression()`, `avatar.expressions()`; since SDK 1.1.0 also `avatar.animations()`, `avatar.playAnimation()`, `avatar.stopAnimation()` |
+| `expressions` | `avatar.setExpression()`, `avatar.clearExpression()`, `avatar.expressions()`; since SDK 1.1.0 also `avatar.animations()`, `avatar.playAnimation()`, `avatar.stopAnimation()`; since SDK 1.2.0 also `avatar.outfits()`, `avatar.outfit()`, `avatar.wearOutfit()`, `avatar.takeOffOutfit()` |
 | `network` | `network.request()`, `network.isAllowed()` |
 | `hotkeys` | `hotkeys.register()`, `hotkeys.unregisterAll()` |
 | `overlay` | `ui.overlay()`, `ui.modal()` |
@@ -76,6 +76,7 @@ Put `SDK_VERSION` in your manifest as `"sdkVersion"`; the application refuses ex
 | --- | --- | --- |
 | `1.0.0` | Vtuber-Lithing 1.0.0 | The contract described on these pages |
 | `1.1.0` | Vtuber-Lithing 1.1.0 | `avatar.animations()`, `avatar.playAnimation()`, `avatar.stopAnimation()` |
+| `1.2.0` | Vtuber-Lithing 1.2.0 | `avatar.outfits()`, `avatar.outfit()`, `avatar.wearOutfit()`, `avatar.takeOffOutfit()`, the `outfit-change` event |
 
 To use a 1.1.0 feature in an extension that also runs on 1.0.0, keep `"sdkVersion": "1.0.0"` and check first: `if (sdkSatisfies(this.api.sdkVersion, '1.1.0')) { … }`. See [Checking for SDK 1.1.0](expressions.md#checking-for-sdk-110).
 
@@ -174,6 +175,10 @@ clearExpression(name?: string): void;              // expressions
 animations(): string[];                            // expressions, SDK 1.1.0
 playAnimation(name: string, options?: { loop?: boolean }): boolean; // expressions, SDK 1.1.0
 stopAnimation(): void;                             // expressions, SDK 1.1.0
+outfits(): AvatarOutfitInfo[];                     // tracking or expressions, SDK 1.2.0
+outfit(): AvatarOutfitInfo | null;                 // tracking or expressions, SDK 1.2.0
+wearOutfit(idOrName: string): boolean;             // expressions, SDK 1.2.0
+takeOffOutfit(): boolean;                          // expressions, SDK 1.2.0
 ```
 
 `snapshot()` is a read-only copy of the current avatar state: whether a VRM is loaded, its metadata name and the names of its expressions. Take a fresh snapshot after the `avatar-loaded` event instead of caching it.
@@ -181,6 +186,8 @@ stopAnimation(): void;                             // expressions, SDK 1.1.0
 `expressions()` lists the loaded VRM's expressions as `{ name, kind: 'preset' | 'custom' }`. `setExpression()` holds an expression at `weight` (0–1, default 1) on top of tracking and the user's own expressions; `clearExpression()` releases one or all of yours. Everything you set is released when the extension stops. See [Expressions](expressions.md).
 
 `animations()` lists the names of the VRM animations (`.vrma`) the user imported for the open avatar. `playAnimation()` plays one by name (case-insensitive) over tracking, once unless `loop` is `true` (default: the user's own choice for that clip), and returns `false` when there is no such animation or no VRM avatar on the stage. `stopAnimation()` fades out the playing animation, whoever started it. See [Animations](expressions.md#animations).
+
+`outfits()` lists the outfits the user made for the open avatar as `{ id, name }` (`name` is empty when the user gave none) and `outfit()` returns the one being worn, or `null` for the avatar as authored. `wearOutfit()` wears one by id, or else by name (case-insensitive), as if the user had clicked it: the choice is saved with the avatar and the Outfits panel follows. It returns `false` when there is no such outfit or no VRM avatar on the stage. `takeOffOutfit()` goes back to the avatar as authored. Listen to `outfit-change` (needs `integration`) to learn when the outfit changes. See [Outfits](expressions.md#outfits).
 
 ## `scene` · `integration`
 

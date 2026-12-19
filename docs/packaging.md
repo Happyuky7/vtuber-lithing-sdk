@@ -42,6 +42,7 @@ The files are unpacked to `Documents/Vtuber-Lithing/Extensions/<id>`. Test on a 
 ## Versioning
 
 - Keep `id` unchanged forever; bump `version` for every release.
+- Run `npx vtuber-lithing-sdk validate <folder or zip>`: it applies the installer's rules, so a ZIP it accepts installs.
 - Set `sdkVersion` in the manifest to the `SDK_VERSION` of the package you build with. The application refuses a plugin that needs a newer contract or a different major version, so users get a clear message instead of a broken plugin.
 - Optional features from a later minor version: check `sdkSatisfies(this.api.sdkVersion, '1.1.0')` and degrade gracefully.
 - Increase `consent.version` only when users must accept the text again.

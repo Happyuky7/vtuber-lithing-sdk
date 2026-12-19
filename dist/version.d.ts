@@ -4,7 +4,7 @@ import type { NetworkError } from './types.js';
  * manifest as `"sdkVersion"`: the application refuses extensions that need a
  * newer contract than it provides, or a different major version.
  */
-export declare const SDK_VERSION = "1.1.0";
+export declare const SDK_VERSION = "1.2.0";
 /** Parses `major.minor.patch` (missing parts count as 0). Returns undefined for anything else. */
 export declare function parseSdkVersion(version: string): [number, number, number] | undefined;
 /**

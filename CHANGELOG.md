@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.2.0-beta.1
+
+Pre-release of SDK 1.2.0, published with Vtuber-Lithing 1.2.0-beta.1 (2026-12-19). The runtime contract is `1.2.0` (`SDK_VERSION`); put `"sdkVersion": "1.2.0"` in your manifest. Until the stable SDK 1.2.0 this contract can still change.
+
+For Vtuber-Lithing 1.2.0 (runtime contract `1.2.0`). Extensions built for `1.0.0` and `1.1.0` keep working.
+
+### Outfits
+
+The user can group the parts of a VRM avatar into named outfits (**Avatar → Outfits**: glasses off, no jacket, a hat…). Extensions can now use them:
+
+- `api.avatar.outfits()` and `api.avatar.outfit()` (with `tracking` or `expressions`): the current avatar's outfits as `AvatarOutfitInfo` (`{ id, name }`), and the one being worn (`null` for the avatar as authored).
+- `api.avatar.wearOutfit(idOrName)` (with `expressions`): wears an outfit, found by id or else by name (case-insensitive), as if the user had clicked it. Returns `false` when there is no such outfit or no VRM avatar on the stage.
+- `api.avatar.takeOffOutfit()` (with `expressions`): back to the avatar as authored.
+- New host event `outfit-change` (`OutfitChangeEvent`: `{ outfit, previous }`): the worn outfit changed, whoever changed it (the user, a key, a Stream Integrations rule, an extension), or another avatar was loaded with a different one.
+
+Feature-check before using them: `sdkSatisfies(api.sdkVersion, '1.2.0')`, or set `"sdkVersion": "1.2.0"` in the manifest if your extension needs them.
+
+### Manifest format versions
+
+- New manifest field `manifestVersion`: the manifest format, so the application and authors know which fields a manifest may use. Missing means format 0 (every field until now), so existing manifests keep working unchanged; `"manifestVersion": 0` says the same explicitly and is checked strictly.
+- Manifest format 1 (Vtuber-Lithing 1.2.0) adds, all optional: `author` (a name or `{ name, url, email }`), `homepage` (`https://`), `license` (SPDX), `icon` (PNG or SVG in the ZIP, up to 256 KB), `minAppVersion` and `permissions.reasons` (a locale key per capability, shown in the approval dialog; a plugin that gives reasons asks once for its capabilities before its first start, and again when an update adds one). Settings shows the icon, author, license and a link to the homepage. Format 1 needs `"sdkVersion": "1.2.0"` or later.
+- The installer refuses a newer format than the application reads, a newer `minAppVersion` (both say to update the application), a field of a newer format than the manifest declares (a format 1 field in a manifest without `manifestVersion` is only ignored with a warning), and a format that needs a newer `sdkVersion` than declared. Unknown fields only log a warning. Table and rules: [Manifest versions](docs/manifest.md#manifest-versions).
+- New exports: `MANIFEST_VERSION` (`1`), `MANIFEST_FORMATS` (the format table), `checkManifest()` (the installer's rules), `compareAppVersions()`, `iconPathProblem()`, `iconFileProblem()` and helpers, and the types `ExtensionManifestFile`, `ManifestCheck`, `ManifestIssue` and related.
+- `manifest.schema.json` (JSON Schema draft 2020-12) ships with the package: add `"$schema": "./node_modules/vtuber-lithing-sdk/manifest.schema.json"` to the manifest for autocompletion in VS Code. `$schema` is allowed in every format.
+- New command `npx vtuber-lithing-sdk validate <folder-or-zip>`: the installer's rules plus the files (entry, `en.json`, icon, locale keys used by `consent` and `permissions`).
+
 ## 1.1.0
 
 For Vtuber-Lithing 1.1.0 (runtime contract `1.1.0`). Extensions built for `1.0.0` keep working.

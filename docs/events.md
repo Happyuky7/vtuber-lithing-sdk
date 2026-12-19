@@ -24,6 +24,7 @@ off();
 | `app-suspend` | `{}` | The Android app went to the background. |
 | `app-resume` | `{}` | The Android app came back to the foreground. |
 | `hand-gesture` | `HandGestureEvent` | The gesture a tracked hand holds changed (hand tracking must be on). |
+| `outfit-change` | `OutfitChangeEvent` | The worn outfit changed (SDK 1.2.0). |
 
 ```ts
 interface AvatarLoadEvent {
@@ -94,6 +95,23 @@ this.listen('hand-gesture', (event) => {
 ```
 
 Users can also bind gestures to expressions without any extension (Expressions panel, ✋ next to each expression).
+
+### `outfit-change`
+
+Since SDK 1.2.0. Emitted when the outfit the avatar wears changes, whoever changed it: the user (a click or a key), a Stream Integrations rule, your extension or another one, or a newly loaded avatar wearing a different outfit. Renaming or editing an outfit does not emit it.
+
+```ts
+interface OutfitChangeEvent {
+  outfit: AvatarOutfitInfo | null;   // now worn; null for the avatar as authored
+  previous: AvatarOutfitInfo | null; // worn before
+}
+```
+
+```ts
+this.listen('outfit-change', ({ outfit }) => {
+  this.api.log(outfit ? `Now wearing ${outfit.name || outfit.id}` : 'Back to the full model');
+});
+```
 
 ## Custom events
 

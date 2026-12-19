@@ -120,20 +120,24 @@ See [Localization](localization.md) for the other languages.
 
 ```json
 {
+  "$schema": "./node_modules/vtuber-lithing-sdk/manifest.schema.json",
+  "manifestVersion": 1,
   "id": "com.yourname.my-extension",
   "name": "My Extension",
   "version": "1.0.0",
   "type": "plugin",
-  "sdkVersion": "1.0.0",
+  "sdkVersion": "1.2.0",
   "entry": "dist/index.js",
   "locales": "locales",
   "description": "Reads the loaded avatar.",
+  "author": "Your Name",
+  "license": "MIT",
   "capabilities": ["controls", "tracking"],
   "dependencies": []
 }
 ```
 
-`sdkVersion` is the SDK contract you build against (`SDK_VERSION` in the package); the application refuses plugins that need a newer one. Request only the capabilities you use. Every field is described in the [manifest reference](manifest.md).
+`$schema` lets your editor autocomplete the fields. `manifestVersion` is the manifest format (1 adds `author`, `license`, `homepage`, `icon`, `minAppVersion` and `permissions`; see [Manifest versions](manifest.md#manifest-versions)). `sdkVersion` is the SDK contract you build against (`SDK_VERSION` in the package); the application refuses plugins that need a newer one. To also run on Vtuber-Lithing 1.0 and 1.1, leave out `manifestVersion` and the format 1 fields and set `sdkVersion` to the oldest contract you use. Request only the capabilities you use. Every field is described in the [manifest reference](manifest.md).
 
 ## 7. Build
 

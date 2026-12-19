@@ -129,8 +129,52 @@ export const extension = new RaidWave();
 
 The manifest needs `"capabilities": ["expressions", "integration"]`. Let the user pick the clip from `animations()` in your panel rather than relying on a fixed name.
 
+## Outfits
+
+Since SDK 1.2.0. The user can group the parts of a VRM avatar into named outfits (**Avatar → Outfits**): each outfit hides some meshes (glasses, a jacket, a hat…) and can turn on toggle shape keys. Outfits belong to one avatar.
+
+```ts
+api.avatar.outfits(): AvatarOutfitInfo[];         // tracking or expressions
+api.avatar.outfit(): AvatarOutfitInfo | null;     // tracking or expressions
+api.avatar.wearOutfit(idOrName: string): boolean; // expressions
+api.avatar.takeOffOutfit(): boolean;              // expressions
+```
+
+- `outfits()` lists the current avatar's outfits as `{ id, name }`, in the user's order. `name` is what the user typed, and empty when they gave none (the app then shows "Outfit 2"), so keep the `id` when the user picks one in your panel.
+- `outfit()` is the outfit being worn, or `null` for the avatar as authored.
+- `wearOutfit(idOrName)` wears an outfit by id, or else by name (case-insensitive), as if the user had clicked it: the choice is saved with the avatar and survives a restart. Wearing the outfit already on changes nothing. It returns `false` when there is no such outfit or no VRM avatar on the stage (a PNGTuber, the VTube Studio screen, the home screen).
+- `takeOffOutfit()` goes back to the avatar as authored, and returns `false` when no VRM avatar is on the stage.
+- The `outfit-change` event (needs `integration`) tells you when the outfit changes, also when the user changes it. See [Events](events.md#outfit-change).
+
+Both calls that change the outfit throw `The extension is no longer active.` once deactivation has started. An outfit you put on stays on after your extension stops: it is the user's avatar, so put back what you changed in a cleanup if that matters.
+
+### Example: hat for a few seconds on a raid
+
+```ts
+import { VtuberTrackingExtension, sdkSatisfies } from 'vtuber-lithing-sdk';
+
+export class RaidHat extends VtuberTrackingExtension {
+  protected override onActivate(): void {
+    if (!sdkSatisfies(this.api.sdkVersion, '1.2.0')) return this.api.log('Outfits need Vtuber-Lithing 1.2.0 or newer');
+    this.listen('stream-event', (event) => {
+      if (event.type !== 'raid') return;
+      const before = this.api.avatar.outfit();
+      if (!this.api.avatar.wearOutfit('Party hat')) return this.api.log('No outfit called "Party hat" on this avatar');
+      window.setTimeout(() => {
+        if (before) this.api.avatar.wearOutfit(before.id);
+        else this.api.avatar.takeOffOutfit();
+      }, 15000);
+    });
+  }
+}
+
+export const extension = new RaidHat();
+```
+
+The manifest needs `"capabilities": ["expressions", "integration"]`. Clear the timer in `onDeactivate()` in a real extension. Stream Integrations rules can also wear an outfit for a few seconds without any extension.
+
 ## Tips
 
 - Partial weights (0.3–0.6) blend better with tracking than a hard 1.
 - Release what you set when the reason ends; do not rely on deactivation only.
-- PNGTuber avatars have no VRM expressions or animations: `expressions()` is empty, `setExpression()` returns `false` and `playAnimation()` returns `false`.
+- PNGTuber avatars have no VRM expressions or animations: `expressions()` is empty, `setExpression()` returns `false`, `playAnimation()` returns `false` and `wearOutfit()` returns `false`.

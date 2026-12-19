@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vtuber-lithing.happyuky7.com/schemas/manifest.schema.json",
+  "title": "Vtuber-Lithing extension manifest",
+  "description": "manifest.json of a Vtuber-Lithing plugin, up to manifest format 1 (SDK 1.2.0). See docs/manifest.md in the vtuber-lithing-sdk package.",
+  "type": "object",
+  "required": ["id", "name", "version", "locales"],
+  "additionalProperties": false,
+  "$defs": {
+    "localeKey": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,120}$",
+      "description": "Key in your locale files (locales/en.json…)."
+    },
+    "relativePath": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_./-]+$",
+      "maxLength": 200,
+      "not": { "anyOf": [{ "pattern": "^/" }, { "pattern": "(^|/)\\.\\.(/|$)" }] }
+    },
+    "httpsUrl": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 2048 },
+    "capability": {
+      "enum": ["tracking", "controls", "avatar-loader", "integration", "expressions", "network", "hotkeys", "overlay"]
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string", "description": "For editors only: the JSON Schema that describes this file." },
+    "manifestVersion": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Manifest format; 0 (the original format) when missing. Format 1 (Vtuber-Lithing 1.2.0, SDK 1.2.0) adds author, homepage, license, icon, minAppVersion and permissions, and needs sdkVersion 1.2.0 or later."
+    },
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]+$", "description": "Stable unique id, such as com.yourname.my-extension." },
+    "name": { "type": "string", "minLength": 1, "description": "Name shown in Settings and in the approval dialog." },
+    "version": { "type": "string", "minLength": 1, "description": "Your release version (Semantic Versioning recommended)." },
+    "type": { "const": "plugin", "description": "Always \"plugin\" for installable extensions." },
+    "sdkVersion": { "type": "string", "pattern": "^\\d{1,4}(\\.\\d{1,4}){0,2}$", "description": "Lowest SDK runtime contract the extension needs, such as 1.2.0." },
+    "entry": {
+      "allOf": [{ "$ref": "#/$defs/relativePath" }, { "pattern": "\\.m?js$" }],
+      "default": "index.js",
+      "description": "Relative path to the bundled ES module."
+    },
+    "locales": { "$ref": "#/$defs/relativePath", "description": "Relative folder with the locale files; <locales>/en.json must exist." },
+    "description": { "type": "string", "description": "Short summary shown in Settings." },
+    "capabilities": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/capability" },
+      "uniqueItems": true,
+      "description": "Protected areas the extension uses."
+    },
+    "network": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^(\\*\\.)?[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
+      "description": "Internet hosts api.network may reach once the user approves them. Needs the network capability."
+    },
+    "consent": {
+      "type": "object",
+      "required": ["version", "title", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "title": { "$ref": "#/$defs/localeKey" },
+        "text": { "$ref": "#/$defs/localeKey" },
+        "confirmations": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/localeKey" } }
+      },
+      "description": "Text the user must accept before the first activation."
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-zA-Z0-9._-]+$" },
+      "description": "Ids of built-in modules enabled together with the plugin."
+    },
+    "author": {
+      "description": "Format 1. Who made the extension.",
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 100 },
+        {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+            "url": { "$ref": "#/$defs/httpsUrl" },
+            "email": { "type": "string", "format": "email", "maxLength": 254 }
+          }
+        }
+      ]
+    },
+    "homepage": { "$ref": "#/$defs/httpsUrl", "description": "Format 1. The extension's page, opened in the browser from Settings." },
+    "license": { "type": "string", "pattern": "^[A-Za-z0-9.+:() -]{1,100}$", "description": "Format 1. SPDX identifier or expression, such as MIT." },
+    "icon": {
+      "allOf": [{ "$ref": "#/$defs/relativePath" }, { "pattern": "\\.([pP][nN][gG]|[sS][vV][gG])$" }],
+      "description": "Format 1. PNG or SVG inside the ZIP, up to 256 KB, shown in Settings."
+    },
+    "minAppVersion": {
+      "type": "string",
+      "pattern": "^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}(-[0-9A-Za-z.-]{1,40})?$",
+      "description": "Format 1. Oldest Vtuber-Lithing version the extension runs on, such as 1.2.0."
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Format 1.",
+      "properties": {
+        "reasons": {
+          "type": "object",
+          "description": "Locale key, by capability, of why the extension needs it. Shown in the approval dialog.",
+          "propertyNames": { "$ref": "#/$defs/capability" },
+          "additionalProperties": { "$ref": "#/$defs/localeKey" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "not": { "required": ["manifestVersion"], "properties": { "manifestVersion": { "minimum": 1 } } } },
+      "then": {
+        "properties": { "author": false, "homepage": false, "license": false, "icon": false, "minAppVersion": false, "permissions": false }
+      }
+    },
+    {
+      "if": { "required": ["manifestVersion"], "properties": { "manifestVersion": { "minimum": 1 } } },
+      "then": { "required": ["sdkVersion"] }
+    },
+    {
+      "if": { "required": ["network"], "properties": { "network": { "minItems": 1 } } },
+      "then": { "required": ["capabilities"], "properties": { "capabilities": { "contains": { "const": "network" } } } }
+    }
+  ]
+}

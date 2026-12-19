@@ -6,7 +6,7 @@
 
 **Build extensions (plugins / addons) for Vtuber-Lithing in TypeScript.**
 
-[![Version](https://img.shields.io/badge/version-1.1.0-06b6d4.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-1.2.0--beta.1-06b6d4.svg)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-06b6d4.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Android-22d3ee.svg)](#compatibility)
@@ -88,14 +88,26 @@ Upgrading from the 0.0.1 preview? See the [changelog](CHANGELOG.md#migrating-fro
 
 ## Compatibility
 
-| SDK package | `api.sdkVersion` / `SDK_VERSION` | Vtuber-Lithing |
-| --- | --- | --- |
-| 1.1.0 | 1.1.0 | 1.1.0 or newer (adds the animation calls) |
-| 1.0.0 | 1.0.0 | 1.0.0 or newer |
+| SDK package | `api.sdkVersion` / `SDK_VERSION` | `MANIFEST_VERSION` | Vtuber-Lithing |
+| --- | --- | --- | --- |
+| 1.2.0 | 1.2.0 | 1 | 1.2.0 or newer (adds the outfit calls and manifest format 1) |
+| 1.1.0 | 1.1.0 | 0 (not exported) | 1.1.0 or newer (adds the animation calls) |
+| 1.0.0 | 1.0.0 | 0 (not exported) | 1.0.0 or newer |
 
-`api.sdkVersion` is the semver version of the runtime contract. The package version equals the contract version it describes. Put `SDK_VERSION` in your manifest as `sdkVersion`: the application runs extensions that need the same major version and no newer contract than its own, and refuses the others with a clear message.
+`api.sdkVersion` is the semver version of the runtime contract. The package version equals the contract version it describes; a pre-release package such as `1.2.0-beta.1` describes the contract it will become (`SDK_VERSION` is `"1.2.0"`), and it can still change until the stable `1.2.0` is out. Put `SDK_VERSION` in your manifest as `sdkVersion`: the application runs extensions that need the same major version and no newer contract than its own, and refuses the others with a clear message.
 
-The runtime contract in `src/types.ts` mirrors `src/sdk/types.ts` in the application.
+### Manifest format
+
+`"manifestVersion"` in `manifest.json` says which fields the manifest may use; missing means format 0, the original format. Format 1 (SDK 1.2.0) adds `author`, `homepage`, `license`, `icon`, `minAppVersion` and `permissions.reasons`, and needs `"sdkVersion": "1.2.0"` or later. An application refuses a newer format than it reads, with "update the application". Table and rules: [Manifest versions](docs/manifest.md#manifest-versions).
+
+For autocompletion in VS Code, add `"$schema": "./node_modules/vtuber-lithing-sdk/manifest.schema.json"` to the manifest. Before publishing, check the folder or ZIP with the installer's own rules:
+
+```bash
+npx vtuber-lithing-sdk validate .
+npx vtuber-lithing-sdk validate artifacts/my-extension.zip
+```
+
+The runtime contract in `src/types.ts` mirrors `src/sdk/types.ts` in the application, and `src/manifest.ts` (format table and installer rules) is the same file as `src/sdk/manifest.ts` there.
 
 ## Development
 
